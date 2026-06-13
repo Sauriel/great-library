@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(curl -s http://localhost:3000/api/books)",
+      "Bash(curl -s http://localhost:3000/api/shelves)",
+      "Bash(curl -s -X POST http://localhost:3000/api/add -H 'Content-Type: application/json' -d '{\"content\":\"9780747532699\",\"type\":\"EAN_13\"}')",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, %{size_download} bytes, %{content_type}\\\\n\" http://localhost:3000/covers/9780747532699.jpg)",
+      "Bash(curl -s -X POST http://localhost:3000/api/add -H 'Content-Type: application/json' -d '{\"content\":\"9780553103540\",\"type\":\"EAN_13\"}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/shelves -H 'Content-Type: application/json' -d '{\"name\":\"Fantasy\",\"type\":\"manual\"}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/shelves -H 'Content-Type: application/json' -d '{\"name\":\"Alles Harry\",\"type\":\"smart\",\"match_mode\":\"all\",\"criteria\":[{\"field\":\"title\",\"operator\":\"contains\",\"value\":\"Harry\"}]}')",
+      "Bash(curl -s http://localhost:3000/api/shelves/2)",
+      "Bash(curl -s -X POST http://localhost:3000/api/shelves/1/books -H 'Content-Type: application/json' -d '{\"bookId\":1}')",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3000/shelves/2)",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"/ HTTP %{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/)",
+      "Bash(curl *)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); isbns=[b['isbn'] for b in d]; print\\('Bücher:', len\\(d\\)\\); print\\('ISBNs:', isbns\\); import collections; dups=[k for k,v in collections.Counter\\(i for i in isbns if i\\).items\\(\\) if v>1]; print\\('Duplikate:', dups or 'keine'\\)\")",
+      "Bash(node *)",
+      "Bash(netstat -ltnp)",
+      "Bash(python3 -c \"import sys,json;d=json.load\\(sys.stdin\\);print\\('Bücher jetzt:',len\\(d\\)\\)\")",
+      "Bash(python3 -c \"import json;b=json.load\\(open\\('/tmp/r.json'\\)\\);print\\('id:',b['id'],'duplicate:',b.get\\('duplicate'\\),'ok:',b.get\\('ok'\\),'title:',b['title']\\)\")"
+    ]
+  }
+}

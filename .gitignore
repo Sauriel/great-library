@@ -1,0 +1,9 @@
+node_modules
+.nuxt
+.output
+.data
+dist
+data/library.db
+data/covers
+*.log
+.DS_Store
