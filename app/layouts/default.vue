@@ -14,7 +14,7 @@ const smartShelves = computed(() => shelves.value.filter((s) => s.type === 'smar
       <p class="brand">📚 Große Bibliothek</p>
 
       <NuxtLink to="/" class="nav-link">
-        <span>Alle Bücher</span>
+        <span>Meine Sammlung</span>
       </NuxtLink>
 
       <div class="nav-section-title">

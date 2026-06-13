@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Book } from '~/composables/useLibrary'
+import type { Book, ScanJob } from '~/composables/useLibrary'
 
-const { refreshShelves, toast } = useLibrary()
+const { refreshShelves, refreshQueue, jobs, toast } = useLibrary()
 
 const search = ref('')
 const { data: books, refresh } = await useAsyncData<Book[]>(
@@ -12,9 +12,30 @@ const { data: books, refresh } = await useAsyncData<Book[]>(
 
 const showForm = ref(false)
 const editing = ref<Book | null>(null)
+// Job to remove from the queue once a "manual" add from it is saved.
+const formJobId = ref<number | null>(null)
 
 const ean = ref('')
-const scanning = ref(false)
+
+// --- Scan queue polling: refresh the list whenever an active job finishes ---
+let pollTimer: ReturnType<typeof setInterval> | null = null
+const activeCount = computed(
+  () => jobs.value.filter((j) => j.status === 'pending' || j.status === 'processing').length,
+)
+
+onMounted(async () => {
+  await refreshQueue()
+  let prevActive = activeCount.value
+  pollTimer = setInterval(async () => {
+    await refreshQueue()
+    // Something finished processing -> new entries may have appeared.
+    if (activeCount.value < prevActive) await refreshAll()
+    prevActive = activeCount.value
+  }, 2000)
+})
+onBeforeUnmount(() => {
+  if (pollTimer) clearInterval(pollTimer)
+})
 
 // Filter by media type ('' = all).
 const filter = ref('')
@@ -30,10 +51,19 @@ const filteredBooks = computed(() =>
 
 function openAdd() {
   editing.value = null
+  formJobId.value = null
   showForm.value = true
 }
 function openEdit(book: Book) {
   editing.value = book
+  formJobId.value = null
+  showForm.value = true
+}
+
+// Open the manual form pre-filled from a "not found" queue job.
+function manualFromJob(job: ScanJob) {
+  editing.value = { isbn: job.code } as Book
+  formJobId.value = job.id
   showForm.value = true
 }
 
@@ -41,22 +71,26 @@ async function refreshAll() {
   await Promise.all([refresh(), refreshShelves()])
 }
 
+// After saving the manual form, drop the originating queue job (if any).
+async function onFormSaved() {
+  if (formJobId.value != null) {
+    await $fetch(`/api/queue/${formJobId.value}`, { method: 'DELETE' }).catch(() => {})
+    formJobId.value = null
+    await refreshQueue()
+  }
+  await refreshAll()
+}
+
 async function addByEan() {
   const content = ean.value.trim()
   if (!content) return
-  scanning.value = true
   try {
-    const book = await $fetch<Book>('/api/add', {
-      method: 'POST',
-      body: { content, type: 'EAN_13' },
-    })
-    toast(`„${book.title}" hinzugefügt`)
+    await $fetch('/api/add', { method: 'POST', body: { content, type: 'EAN_13' } })
+    toast('In die Warteschlange aufgenommen')
     ean.value = ''
-    await refreshAll()
+    await refreshQueue()
   } catch (e: any) {
-    toast(e?.data?.statusMessage || 'EAN konnte nicht gefunden werden', 'error')
-  } finally {
-    scanning.value = false
+    toast(e?.data?.statusMessage || 'Konnte nicht eingereiht werden', 'error')
   }
 }
 </script>
@@ -85,11 +119,12 @@ async function addByEan() {
         style="flex: 1; min-width: 220px"
         @keyup.enter="addByEan"
       />
-      <button class="btn btn-primary" :disabled="scanning || !ean.trim()" @click="addByEan">
-        <span v-if="scanning" class="spinner"></span>
-        Suchen &amp; hinzufügen
+      <button class="btn btn-primary" :disabled="!ean.trim()" @click="addByEan">
+        Einreihen
       </button>
     </div>
+
+    <ScanQueue @manual="manualFromJob" />
 
     <div v-if="books && books.length" class="filter-tabs">
       <span class="filter-tab" :class="{ active: filter === '' }" @click="filter = ''">
@@ -125,7 +160,7 @@ async function addByEan() {
       v-if="showForm"
       :book="editing"
       @close="showForm = false"
-      @saved="refreshAll"
+      @saved="onFormSaved"
     />
   </div>
 </template>

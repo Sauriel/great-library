@@ -187,3 +187,82 @@ export async function reorderShelf(shelfId: number, order: number[]) {
     ])
   }
 }
+
+// ------------------------------------------------------------- scan queue
+
+export interface ScanJob {
+  id: number
+  code: string
+  content: string
+  type: string
+  status: 'pending' | 'processing' | 'not_found' | 'error'
+  message: string | null
+  attempts: number
+  created_at: string
+}
+
+/** Enqueue a scan. Returns true when newly inserted (false = already queued). */
+export async function enqueueJob(content: string, type: string, code: string): Promise<boolean> {
+  const db = await getDb()
+  const ignore = db.dialect === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE'
+  const r = await db.run(
+    `${ignore} INTO scan_jobs (code, content, type, status) VALUES (?, ?, ?, 'pending')`,
+    [code, content, type],
+  )
+  return r.affectedRows > 0
+}
+
+/** All jobs the user still cares about (processing/pending first, then failures). */
+export async function listJobs(): Promise<ScanJob[]> {
+  const db = await getDb()
+  return db.all<ScanJob>(
+    `SELECT id, code, content, type, status, message, attempts, created_at
+     FROM scan_jobs
+     ORDER BY CASE status WHEN 'processing' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, created_at, id`,
+  )
+}
+
+/** Atomically claim the oldest pending job for processing. */
+export async function claimNextJob(): Promise<ScanJob | null> {
+  const db = await getDb()
+  const job = await db.get<ScanJob>(
+    "SELECT * FROM scan_jobs WHERE status = 'pending' ORDER BY created_at, id LIMIT 1",
+  )
+  if (!job) return null
+  const r = await db.run(
+    "UPDATE scan_jobs SET status = 'processing', attempts = attempts + 1, updated_at = ? WHERE id = ? AND status = 'pending'",
+    [nowStr(), job.id],
+  )
+  if (r.affectedRows === 0) return null // grabbed by another pass
+  return { ...job, status: 'processing' }
+}
+
+export async function deleteJob(id: number) {
+  const db = await getDb()
+  await db.run('DELETE FROM scan_jobs WHERE id = ?', [id])
+}
+
+export async function markJob(id: number, status: 'not_found' | 'error', message: string | null) {
+  const db = await getDb()
+  await db.run('UPDATE scan_jobs SET status = ?, message = ?, updated_at = ? WHERE id = ?', [
+    status,
+    message,
+    nowStr(),
+    id,
+  ])
+}
+
+/** Put a failed job back into the queue (manual retry). */
+export async function retryJob(id: number) {
+  const db = await getDb()
+  await db.run(
+    "UPDATE scan_jobs SET status = 'pending', message = NULL, updated_at = ? WHERE id = ?",
+    [nowStr(), id],
+  )
+}
+
+/** On startup, requeue jobs that were mid-processing when the server stopped. */
+export async function requeueStuckJobs() {
+  const db = await getDb()
+  await db.run("UPDATE scan_jobs SET status = 'pending' WHERE status = 'processing'")
+}

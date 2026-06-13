@@ -36,15 +36,31 @@ export interface ToastMsg {
   type: 'info' | 'error'
 }
 
+export interface ScanJob {
+  id: number
+  code: string
+  content: string
+  type: string
+  status: 'pending' | 'processing' | 'not_found' | 'error'
+  message: string | null
+  created_at: string
+}
+
 let toastSeq = 0
 
 export function useLibrary() {
   const shelves = useState<Shelf[]>('shelves', () => [])
   const toasts = useState<ToastMsg[]>('toasts', () => [])
+  const jobs = useState<ScanJob[]>('jobs', () => [])
 
   async function refreshShelves() {
     shelves.value = await $fetch<Shelf[]>('/api/shelves')
     return shelves.value
+  }
+
+  async function refreshQueue() {
+    jobs.value = await $fetch<ScanJob[]>('/api/queue')
+    return jobs.value
   }
 
   function toast(text: string, type: 'info' | 'error' = 'info') {
@@ -55,7 +71,7 @@ export function useLibrary() {
     }, 4000)
   }
 
-  return { shelves, toasts, refreshShelves, toast }
+  return { shelves, toasts, jobs, refreshShelves, refreshQueue, toast }
 }
 
 export const coverUrl = (book: Pick<Book, 'cover_path'>) =>

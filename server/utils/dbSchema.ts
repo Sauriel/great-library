@@ -37,6 +37,18 @@ export const SQLITE_SCHEMA = `
     FOREIGN KEY (shelf_id) REFERENCES shelves(id) ON DELETE CASCADE,
     FOREIGN KEY (book_id)  REFERENCES books(id)   ON DELETE CASCADE
   );
+
+  CREATE TABLE IF NOT EXISTS scan_jobs (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    code       TEXT NOT NULL UNIQUE,
+    content    TEXT NOT NULL,
+    type       TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'pending',
+    message    TEXT,
+    attempts   INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `
 
 // MariaDB requires statements to be executed individually (no PRAGMA, typed
@@ -78,5 +90,18 @@ export const MARIADB_SCHEMA = [
     PRIMARY KEY (shelf_id, book_id),
     FOREIGN KEY (shelf_id) REFERENCES shelves(id) ON DELETE CASCADE,
     FOREIGN KEY (book_id)  REFERENCES books(id)   ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+  `CREATE TABLE IF NOT EXISTS scan_jobs (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    code       VARCHAR(255) NOT NULL,
+    content    VARCHAR(512) NOT NULL,
+    type       VARCHAR(40)  NOT NULL,
+    status     VARCHAR(20)  NOT NULL DEFAULT 'pending',
+    message    TEXT,
+    attempts   INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY idx_scan_jobs_code (code)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ]

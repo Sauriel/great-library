@@ -21,6 +21,18 @@ export interface BookMetadata {
 
 export const cleanIsbn = (raw: string) => raw.replace(/[^0-9Xx]/g, '').toUpperCase()
 
+// Barcode formats (as sent by the scanner) that identify a physical product
+// we can resolve online — books, comics, DVDs, Blu-rays, …
+export const LOOKUP_TYPES = new Set(['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'ISBN'])
+
+/**
+ * Normalised dedup key for a scan. Product barcodes collapse to their digits
+ * (so "978-0-…" and "9780…" match); anything else is keyed by type+content.
+ */
+export function jobCode(content: string, type: string): string {
+  return LOOKUP_TYPES.has(type) ? cleanIsbn(content) : `${type}:${content}`
+}
+
 // Bookland barcodes (books/comics with an ISBN) start with 978/979.
 const looksLikeIsbn = (digits: string) =>
   /^(978|979)\d{10}$/.test(digits) || /^\d{9}[\dX]$/.test(digits)

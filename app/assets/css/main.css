@@ -185,6 +185,45 @@ label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0
   backdrop-filter: blur(2px);
 }
 
+/* Scan queue */
+.queue-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+.queue-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+.queue-head .pill {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 20px;
+  padding: 0 0.55rem;
+  font-size: 0.78rem;
+}
+.queue-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+.queue-item .j-code { font-family: ui-monospace, monospace; }
+.queue-item .j-meta { flex: 1; min-width: 0; }
+.queue-item .j-meta small { color: var(--muted); display: block; }
+.queue-item.failed { border-left: 3px solid var(--danger); }
+.queue-item .j-status { font-size: 0.78rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.3rem; }
+.queue-item .j-actions { display: flex; gap: 0.3rem; }
+
 .filter-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .filter-tab {
   background: var(--surface);
