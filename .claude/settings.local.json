@@ -21,7 +21,12 @@
       "Bash(node *)",
       "Bash(netstat -ltnp)",
       "Bash(python3 -c \"import sys,json;d=json.load\\(sys.stdin\\);print\\('Bücher jetzt:',len\\(d\\)\\)\")",
-      "Bash(python3 -c \"import json;b=json.load\\(open\\('/tmp/r.json'\\)\\);print\\('id:',b['id'],'duplicate:',b.get\\('duplicate'\\),'ok:',b.get\\('ok'\\),'title:',b['title']\\)\")"
+      "Bash(python3 -c \"import json;b=json.load\\(open\\('/tmp/r.json'\\)\\);print\\('id:',b['id'],'duplicate:',b.get\\('duplicate'\\),'ok:',b.get\\('ok'\\),'title:',b['title']\\)\")",
+      "Bash(python3 -c \"import sys,json;d=json.load\\(sys.stdin\\);v=d.get\\('items',[{}]\\)[0].get\\('volumeInfo',{}\\);print\\('title:',v.get\\('title'\\)\\);print\\('categories:',v.get\\('categories'\\)\\)\")",
+      "Bash(python3 -c \"import sys,json;d=json.load\\(sys.stdin\\);it=d.get\\('items',[{}]\\);print\\('code:',d.get\\('code'\\)\\);i=it[0] if it else {};print\\('title:',i.get\\('title'\\)\\);print\\('category:',i.get\\('category'\\)\\);print\\('images:',\\(i.get\\('images'\\) or []\\)[:1]\\)\")",
+      "Bash(pkill -9 -f \"nuxt dev\")",
+      "Bash(pkill -9 -f \"@nuxt/cli\")",
+      "Bash(npm run *)"
     ]
   }
 }

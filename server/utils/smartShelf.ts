@@ -6,6 +6,7 @@ export interface SmartCriterion {
 
 // Whitelist of columns that smart criteria may target (prevents injection).
 const FIELDS: Record<string, string> = {
+  media_type: 'media_type',
   title: 'title',
   subtitle: 'subtitle',
   authors: 'authors',
@@ -38,6 +39,7 @@ export function buildSmartWhere(
   const clauses: string[] = []
   const params: string[] = []
 
+  // Case-insensitive matching via LOWER() works on both SQLite and MariaDB.
   for (const c of criteria) {
     const col = FIELDS[c.field]
     if (!col || c.value == null || c.value === '') continue
@@ -45,23 +47,23 @@ export function buildSmartWhere(
 
     switch (c.operator) {
       case 'contains':
-        clauses.push(`${col} LIKE ? COLLATE NOCASE`)
+        clauses.push(`LOWER(${col}) LIKE LOWER(?)`)
         params.push(`%${v}%`)
         break
       case 'not_contains':
-        clauses.push(`(${col} IS NULL OR ${col} NOT LIKE ? COLLATE NOCASE)`)
+        clauses.push(`(${col} IS NULL OR LOWER(${col}) NOT LIKE LOWER(?))`)
         params.push(`%${v}%`)
         break
       case 'equals':
-        clauses.push(`${col} = ? COLLATE NOCASE`)
+        clauses.push(`LOWER(${col}) = LOWER(?)`)
         params.push(v)
         break
       case 'starts_with':
-        clauses.push(`${col} LIKE ? COLLATE NOCASE`)
+        clauses.push(`LOWER(${col}) LIKE LOWER(?)`)
         params.push(`${v}%`)
         break
       case 'ends_with':
-        clauses.push(`${col} LIKE ? COLLATE NOCASE`)
+        clauses.push(`LOWER(${col}) LIKE LOWER(?)`)
         params.push(`%${v}`)
         break
       default:
@@ -69,6 +71,6 @@ export function buildSmartWhere(
     }
   }
 
-  if (clauses.length === 0) return { where: '0', params: [] }
+  if (clauses.length === 0) return { where: '1=0', params: [] }
   return { where: clauses.join(matchMode === 'any' ? ' OR ' : ' AND '), params }
 }

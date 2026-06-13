@@ -9,6 +9,7 @@ const isEdit = computed(() => !!props.shelf?.id)
 const saving = ref(false)
 
 const FIELDS = [
+  { value: 'media_type', label: 'Format' },
   { value: 'title', label: 'Titel' },
   { value: 'subtitle', label: 'Untertitel' },
   { value: 'authors', label: 'Autor' },
@@ -105,7 +106,10 @@ async function save() {
           <select v-model="c.operator">
             <option v-for="o in OPERATORS" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
-          <input v-model="c.value" placeholder="Wert" />
+          <select v-if="c.field === 'media_type'" v-model="c.value">
+            <option v-for="m in MEDIA_TYPES" :key="m.value" :value="m.value">{{ m.label }}</option>
+          </select>
+          <input v-else v-model="c.value" placeholder="Wert" />
           <button class="btn btn-sm btn-danger" @click="removeCriterion(i)">✕</button>
         </div>
         <button class="btn btn-sm" @click="addCriterion">+ Kriterium</button>

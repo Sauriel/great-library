@@ -1,6 +1,9 @@
+import { getBookByIsbn, createBook } from '~~/server/utils/repo'
+
 // Manually create a book (without an online lookup).
+const VALID_TYPES = ['book', 'comic', 'dvd', 'bluray', 'other']
+
 export default defineEventHandler(async (event) => {
-  const db = useDb()
   const b = await readBody<Record<string, any>>(event)
 
   if (!b?.title?.trim()) {
@@ -9,38 +12,30 @@ export default defineEventHandler(async (event) => {
 
   const isbn = b.isbn?.trim() || null
   if (isbn) {
-    const dup = db.prepare('SELECT id, title FROM books WHERE isbn = ?').get(isbn) as
-      | { id: number; title: string }
-      | undefined
+    const dup = (await getBookByIsbn(isbn)) as { title: string } | undefined
     if (dup) {
       throw createError({
         statusCode: 409,
-        statusMessage: `Ein Buch mit dieser ISBN existiert bereits: „${dup.title}"`,
+        statusMessage: `Ein Eintrag mit dieser ISBN existiert bereits: „${dup.title}"`,
       })
     }
   }
 
-  const info = db
-    .prepare(
-      `INSERT INTO books
-         (title, subtitle, authors, isbn, publisher, published_date,
-          description, page_count, categories, language, cover_path)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      b.title.trim(),
-      b.subtitle || null,
-      b.authors || null,
-      isbn,
-      b.publisher || null,
-      b.published_date || null,
-      b.description || null,
-      b.page_count ? Number(b.page_count) : null,
-      b.categories || null,
-      b.language || null,
-      b.cover_path || null,
-    )
+  const book = await createBook({
+    media_type: VALID_TYPES.includes(b.media_type) ? b.media_type : 'book',
+    title: b.title.trim(),
+    subtitle: b.subtitle || null,
+    authors: b.authors || null,
+    isbn,
+    publisher: b.publisher || null,
+    published_date: b.published_date || null,
+    description: b.description || null,
+    page_count: b.page_count ? Number(b.page_count) : null,
+    categories: b.categories || null,
+    language: b.language || null,
+    cover_path: b.cover_path || null,
+  })
 
   setResponseStatus(event, 201)
-  return db.prepare('SELECT * FROM books WHERE id = ?').get(info.lastInsertRowid as number)
+  return book
 })

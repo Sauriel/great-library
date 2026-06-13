@@ -9,6 +9,7 @@ const isEdit = computed(() => !!props.book?.id)
 const saving = ref(false)
 
 const form = reactive({
+  media_type: props.book?.media_type ?? 'book',
   title: props.book?.title ?? '',
   subtitle: props.book?.subtitle ?? '',
   authors: props.book?.authors ?? '',
@@ -51,8 +52,16 @@ async function save() {
       <h2>{{ isEdit ? 'Buch bearbeiten' : 'Buch manuell hinzufügen' }}</h2>
 
       <div class="modal-row">
+        <label>Format</label>
+        <select v-model="form.media_type" style="width: 100%">
+          <option v-for="m in MEDIA_TYPES" :key="m.value" :value="m.value">
+            {{ m.icon }} {{ m.label }}
+          </option>
+        </select>
+      </div>
+      <div class="modal-row">
         <label>Titel *</label>
-        <input v-model="form.title" style="width: 100%" placeholder="Buchtitel" />
+        <input v-model="form.title" style="width: 100%" placeholder="Titel" />
       </div>
       <div class="modal-row">
         <label>Untertitel</label>

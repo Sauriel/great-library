@@ -18,9 +18,14 @@ const editingBook = ref<Book | null>(null)
 const showBookForm = ref(false)
 
 const FIELD_LABELS: Record<string, string> = {
-  title: 'Titel', subtitle: 'Untertitel', authors: 'Autor', publisher: 'Verlag',
-  description: 'Beschreibung', categories: 'Kategorie', language: 'Sprache',
-  isbn: 'ISBN', published_date: 'Erscheinungsdatum',
+  media_type: 'Format', title: 'Titel', subtitle: 'Untertitel', authors: 'Autor',
+  publisher: 'Verlag', description: 'Beschreibung', categories: 'Kategorie',
+  language: 'Sprache', isbn: 'ISBN', published_date: 'Erscheinungsdatum',
+}
+
+// Show the readable label for a criterion value (e.g. "dvd" -> "DVD").
+function critValue(field: string, value: string) {
+  return field === 'media_type' ? mediaInfo(value).label : value
 }
 const OP_LABELS: Record<string, string> = {
   contains: 'enthält', not_contains: 'enthält nicht', equals: 'ist gleich',
@@ -86,7 +91,7 @@ function editBook(book: Book) {
       <span v-for="(c, i) in shelf.criteria" :key="i">
         <strong style="color: var(--text)">{{ FIELD_LABELS[c.field] || c.field }}</strong>
         {{ OP_LABELS[c.operator] || c.operator }}
-        „<strong style="color: var(--text)">{{ c.value }}</strong>"<span v-if="i < shelf.criteria.length - 1">; </span>
+        „<strong style="color: var(--text)">{{ critValue(c.field, c.value) }}</strong>"<span v-if="i < shelf.criteria.length - 1">; </span>
       </span>
     </div>
 
@@ -101,7 +106,7 @@ function editBook(book: Book) {
           <img v-if="coverUrl(book)" :src="coverUrl(book)!" :alt="book.title" />
           <div v-else class="mini-ph"></div>
           <div class="meta">
-            <div class="t">{{ book.title }}</div>
+            <div class="t">{{ mediaInfo(book.media_type).icon }} {{ book.title }}</div>
             <div class="a">{{ book.authors || '—' }}</div>
           </div>
           <button class="btn btn-sm" @click="editBook(book)">✏️</button>

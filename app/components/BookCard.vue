@@ -7,6 +7,7 @@ const emit = defineEmits<{ edit: [Book]; deleted: []; changed: [] }>()
 const { shelves, toast } = useLibrary()
 const menuOpen = ref(false)
 const cover = computed(() => coverUrl(props.book))
+const media = computed(() => mediaInfo(props.book.media_type))
 const manualShelves = computed(() => shelves.value.filter((s) => s.type === 'manual'))
 
 async function remove() {
@@ -36,6 +37,7 @@ async function addToShelf(shelfId: number) {
     <div class="book-cover">
       <img v-if="cover" :src="cover" :alt="book.title" loading="lazy" />
       <div v-else class="placeholder">{{ book.title }}</div>
+      <span class="media-badge" :title="media.label">{{ media.icon }} {{ media.label }}</span>
     </div>
     <div class="book-body">
       <p class="book-title">{{ book.title }}</p>

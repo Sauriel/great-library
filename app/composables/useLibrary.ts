@@ -1,5 +1,6 @@
 export interface Book {
   id: number
+  media_type: string
   title: string
   subtitle: string | null
   authors: string | null
@@ -59,3 +60,21 @@ export function useLibrary() {
 
 export const coverUrl = (book: Pick<Book, 'cover_path'>) =>
   book.cover_path ? `/covers/${book.cover_path}` : null
+
+export interface MediaTypeInfo {
+  value: string
+  label: string
+  plural: string
+  icon: string
+}
+
+export const MEDIA_TYPES: MediaTypeInfo[] = [
+  { value: 'book', label: 'Buch', plural: 'Bücher', icon: '📚' },
+  { value: 'comic', label: 'Comic', plural: 'Comics', icon: '💥' },
+  { value: 'dvd', label: 'DVD', plural: 'DVDs', icon: '📀' },
+  { value: 'bluray', label: 'Blu-ray', plural: 'Blu-rays', icon: '💿' },
+  { value: 'other', label: 'Sonstiges', plural: 'Sonstiges', icon: '🎬' },
+]
+
+export const mediaInfo = (type: string | null | undefined): MediaTypeInfo =>
+  MEDIA_TYPES.find((m) => m.value === type) ?? MEDIA_TYPES[0]

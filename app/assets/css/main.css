@@ -168,6 +168,40 @@ label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0
   text-align: center;
   padding: 1rem;
 }
+.media-badge {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  background: rgba(20, 17, 15, 0.82);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.12rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  backdrop-filter: blur(2px);
+}
+
+.filter-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.filter-tab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 0.4rem 0.85rem;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.filter-tab:hover { color: var(--text); }
+.filter-tab.active { background: var(--accent); border-color: var(--accent); color: #1a1410; font-weight: 600; }
+.filter-tab .count { opacity: 0.7; font-size: 0.8rem; }
+
 .book-body { padding: 0.7rem 0.8rem; flex: 1; display: flex; flex-direction: column; }
 .book-title { font-weight: 600; font-size: 0.92rem; margin: 0 0 0.2rem; }
 .book-author { color: var(--muted); font-size: 0.8rem; margin: 0; flex: 1; }

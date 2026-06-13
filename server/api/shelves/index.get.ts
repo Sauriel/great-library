@@ -1,11 +1,12 @@
-import { serializeShelf, getShelfBooks, type ShelfRow } from '~~/server/utils/shelf'
+import { serializeShelf } from '~~/server/utils/shelf'
+import { listShelves, getShelfBooks } from '~~/server/utils/repo'
 
-export default defineEventHandler(() => {
-  const db = useDb()
-  const rows = db.prepare('SELECT * FROM shelves ORDER BY name COLLATE NOCASE').all() as ShelfRow[]
-
-  return rows.map((row) => ({
-    ...serializeShelf(row),
-    book_count: getShelfBooks(db, row).length,
-  }))
+export default defineEventHandler(async () => {
+  const rows = await listShelves()
+  return Promise.all(
+    rows.map(async (row) => ({
+      ...serializeShelf(row),
+      book_count: (await getShelfBooks(row)).length,
+    })),
+  )
 })
